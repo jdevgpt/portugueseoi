@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=1.5.0">
+<link rel="stylesheet" href="css/styles.css?v=1.6.0">
 </head>
 <body>
 
@@ -52,6 +52,7 @@
       <input type="search" id="buscar" placeholder="Buscar tema (p. ej. pronombres, comida…)" aria-label="Buscar tema">
       <button class="btn peq" id="btnTodo">Marcar nivel</button>
       <button class="btn peq" id="btnNada">Desmarcar</button>
+      <button class="btn peq btn-verbos" id="btnVerbos">📥 Tabla de verbos</button>
     </div>
 
     <div id="bloques"></div>
@@ -136,16 +137,30 @@
   </div>
 </div>
 
+<!-- Tabla de verbos para descargar -->
+<div class="modal" id="modalVerbos" role="dialog" aria-modal="true">
+  <div class="caja">
+    <div class="caja-cab"><h3 id="verbosTitulo">Tabla de verbos</h3><button class="cerrar" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="caja-cuerpo opciones">
+      <p class="peq" id="verbosInfo"></p>
+      <div id="verbosTiempos"></div>
+      <label><input type="checkbox" id="verbosSoloIrr"> Solo verbos irregulares</label>
+      <label><input type="checkbox" id="verbosTrad" checked> Incluir traducción al español</label>
+      <button class="btn prim" id="btnVerbosPdf" style="width:100%;margin-top:10px">Descargar tabla en PDF</button>
+    </div>
+  </div>
+</div>
+
 <div id="impresion"></div>
 
-<script src="data/a1.js?v=1.5.0"></script>
-<script src="data/a2.js?v=1.5.0"></script>
-<script src="data/b1.js?v=1.5.0"></script>
-<script src="data/verbos.js?v=1.5.0"></script>
-<script src="data/ampliacion.js?v=1.5.0"></script>
-<script src="data/glosario.js?v=1.5.0"></script>
-<script src="data/ejercicios.js?v=1.5.0"></script>
-<script src="data/examenes.js?v=1.5.0"></script>
-<script src="js/app.js?v=1.5.0"></script>
+<script src="data/a1.js?v=1.6.0"></script>
+<script src="data/a2.js?v=1.6.0"></script>
+<script src="data/b1.js?v=1.6.0"></script>
+<script src="data/verbos.js?v=1.6.0"></script>
+<script src="data/ampliacion.js?v=1.6.0"></script>
+<script src="data/glosario.js?v=1.6.0"></script>
+<script src="data/ejercicios.js?v=1.6.0"></script>
+<script src="data/examenes.js?v=1.6.0"></script>
+<script src="js/app.js?v=1.6.0"></script>
 </body>
 </html>

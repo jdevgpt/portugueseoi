@@ -433,6 +433,62 @@
     $("#dirDestino").textContent = esApt ? "Portugués (PT)" : "Español";
     pintarTraductor();
 
+
+  /* ═════════════ Tabla de verbos por nivel (PDF) ═════════════ */
+  const TIEMPOS_NIVEL = {
+    A1: ["pres", "impv"],
+    A2: ["pps", "imp", "fut", "cond", "impv", "part"],
+    B1: ["cpres", "cimp", "cfut", "infp", "mqp"]
+  };
+  const NOMBRE_T = {
+    pres: "Presente do indicativo", pps: "Pretérito perfeito simples", imp: "Pretérito imperfeito",
+    fut: "Futuro do indicativo", cond: "Condicional", impv: "Imperativo", part: "Particípio passado",
+    cpres: "Presente do conjuntivo", cimp: "Pretérito imperfeito do conjuntivo", cfut: "Futuro do conjuntivo",
+    infp: "Infinitivo pessoal", mqp: "Pretérito mais-que-perfeito composto"
+  };
+  const ordenAlfa = (a, b) => a.inf.localeCompare(b.inf, "pt");
+
+  function abrirVerbos() {
+    const ts = TIEMPOS_NIVEL[estado.nivel] || ["pres"];
+    $("#verbosTitulo").textContent = "Tabla de verbos · " + estado.nivel;
+    $("#verbosInfo").innerHTML = `Tabla con <b>${VB.lista.length} verbos</b> por orden alfabético. Los irregulares van marcados. Elige el tiempo verbal:`;
+    $("#verbosTiempos").innerHTML = ts.map((t, i) =>
+      `<label><input type="radio" name="tiempoVerbo" value="${t}" ${i === 0 ? "checked" : ""}> ${NOMBRE_T[t]}${i === 0 ? " <span class='peq gris'>(el del nivel)</span>" : ""}</label>`).join("");
+    abrir("#modalVerbos");
+  }
+  $("#btnVerbos").addEventListener("click", abrirVerbos);
+
+  $("#btnVerbosPdf").addEventListener("click", () => {
+    const t = (document.querySelector('input[name="tiempoVerbo"]:checked') || {}).value || "pres";
+    const soloIrr = $("#verbosSoloIrr").checked, trad = $("#verbosTrad").checked;
+    const esIrr = (x) => (x.irrT ? !!x.irrT[t] : x.irregular);
+    const lista = VB.lista.filter((x) => !soloIrr || esIrr(x)).slice().sort(ordenAlfa);
+    let cab, filas;
+    if (t === "impv") {
+      cab = ["tu", "você", "vocês", "não (tu)"];
+      filas = lista.map((x) => [x.v.impv[0], x.v.impv[1], x.v.impv[2], "não " + x.v.impv[1] + "s"]);
+    } else if (t === "part") {
+      cab = ["particípio"];
+      filas = lista.map((x) => [x.v.part]);
+    } else {
+      cab = VB.pessoas.slice();
+      filas = lista.map((x) => x.v[t]);
+    }
+    const pre = t.startsWith("c") && t !== "cond" ? (t === "cpres" || t === "cimp" ? "que " : t === "cfut" ? "quando/se " : "") : "";
+    const tabla = `<table class="tabla-verbos-pdf ${cab.length <= 1 ? "estrecha" : ""}"><thead><tr><th>Infinitivo</th>${trad ? "<th>Español</th>" : ""}${cab.map((c) => `<th>${pre}${c}</th>`).join("")}</tr></thead><tbody>` +
+      lista.map((x, i) => `<tr class="${esIrr(x) ? "irr" : ""}"><td><b>${x.inf}</b>${esIrr(x) ? ' <span class="marca-irr">irr.</span>' : ""}</td>${trad ? `<td class="es">${x.es}</td>` : ""}${filas[i].map((f) => `<td>${f}</td>`).join("")}</tr>`).join("") +
+      `</tbody></table>`;
+    $("#impresion").innerHTML = `<section class="hoja-verbos">
+      <div class="cab-ej"><div><h1>${NOMBRE_T[t]}</h1><p>Português europeu · Nível ${estado.nivel} · ${lista.length} verbos${soloIrr ? " irregulares" : ` (${lista.filter(esIrr).length} irregulares)`}</p></div><div class="fecha-ej">Fundo cinzento = irregular neste tempo</div></div>
+      ${tabla}</section>`;
+    cerrar($("#modalVerbos"));
+    const tituloAnt = document.title;
+    document.title = "Verbos " + estado.nivel + " - " + NOMBRE_T[t];
+    const restaurar = () => { document.title = tituloAnt; window.removeEventListener("afterprint", restaurar); };
+    window.addEventListener("afterprint", restaurar);
+    setTimeout(() => window.print(), 150);
+  });
+
   /* ═════════════ Exámenes oficiales ═════════════ */
   const EXA = (window.EXAMENES && window.EXAMENES.grupos) || [];
   const ICONO = { pdf: "📄", audio: "🎧", sol: "✅", web: "🔗" };
@@ -473,6 +529,62 @@
     }
   });
   pintarTraductor();
+
+
+  /* ═════════════ Tabla de verbos por nivel (PDF) ═════════════ */
+  const TIEMPOS_NIVEL = {
+    A1: ["pres", "impv"],
+    A2: ["pps", "imp", "fut", "cond", "impv", "part"],
+    B1: ["cpres", "cimp", "cfut", "infp", "mqp"]
+  };
+  const NOMBRE_T = {
+    pres: "Presente do indicativo", pps: "Pretérito perfeito simples", imp: "Pretérito imperfeito",
+    fut: "Futuro do indicativo", cond: "Condicional", impv: "Imperativo", part: "Particípio passado",
+    cpres: "Presente do conjuntivo", cimp: "Pretérito imperfeito do conjuntivo", cfut: "Futuro do conjuntivo",
+    infp: "Infinitivo pessoal", mqp: "Pretérito mais-que-perfeito composto"
+  };
+  const ordenAlfa = (a, b) => a.inf.localeCompare(b.inf, "pt");
+
+  function abrirVerbos() {
+    const ts = TIEMPOS_NIVEL[estado.nivel] || ["pres"];
+    $("#verbosTitulo").textContent = "Tabla de verbos · " + estado.nivel;
+    $("#verbosInfo").innerHTML = `Tabla con <b>${VB.lista.length} verbos</b> por orden alfabético. Los irregulares van marcados. Elige el tiempo verbal:`;
+    $("#verbosTiempos").innerHTML = ts.map((t, i) =>
+      `<label><input type="radio" name="tiempoVerbo" value="${t}" ${i === 0 ? "checked" : ""}> ${NOMBRE_T[t]}${i === 0 ? " <span class='peq gris'>(el del nivel)</span>" : ""}</label>`).join("");
+    abrir("#modalVerbos");
+  }
+  $("#btnVerbos").addEventListener("click", abrirVerbos);
+
+  $("#btnVerbosPdf").addEventListener("click", () => {
+    const t = (document.querySelector('input[name="tiempoVerbo"]:checked') || {}).value || "pres";
+    const soloIrr = $("#verbosSoloIrr").checked, trad = $("#verbosTrad").checked;
+    const esIrr = (x) => (x.irrT ? !!x.irrT[t] : x.irregular);
+    const lista = VB.lista.filter((x) => !soloIrr || esIrr(x)).slice().sort(ordenAlfa);
+    let cab, filas;
+    if (t === "impv") {
+      cab = ["tu", "você", "vocês", "não (tu)"];
+      filas = lista.map((x) => [x.v.impv[0], x.v.impv[1], x.v.impv[2], "não " + x.v.impv[1] + "s"]);
+    } else if (t === "part") {
+      cab = ["particípio"];
+      filas = lista.map((x) => [x.v.part]);
+    } else {
+      cab = VB.pessoas.slice();
+      filas = lista.map((x) => x.v[t]);
+    }
+    const pre = t.startsWith("c") && t !== "cond" ? (t === "cpres" || t === "cimp" ? "que " : t === "cfut" ? "quando/se " : "") : "";
+    const tabla = `<table class="tabla-verbos-pdf ${cab.length <= 1 ? "estrecha" : ""}"><thead><tr><th>Infinitivo</th>${trad ? "<th>Español</th>" : ""}${cab.map((c) => `<th>${pre}${c}</th>`).join("")}</tr></thead><tbody>` +
+      lista.map((x, i) => `<tr class="${esIrr(x) ? "irr" : ""}"><td><b>${x.inf}</b>${esIrr(x) ? ' <span class="marca-irr">irr.</span>' : ""}</td>${trad ? `<td class="es">${x.es}</td>` : ""}${filas[i].map((f) => `<td>${f}</td>`).join("")}</tr>`).join("") +
+      `</tbody></table>`;
+    $("#impresion").innerHTML = `<section class="hoja-verbos">
+      <div class="cab-ej"><div><h1>${NOMBRE_T[t]}</h1><p>Português europeu · Nível ${estado.nivel} · ${lista.length} verbos${soloIrr ? " irregulares" : ` (${lista.filter(esIrr).length} irregulares)`}</p></div><div class="fecha-ej">Fundo cinzento = irregular neste tempo</div></div>
+      ${tabla}</section>`;
+    cerrar($("#modalVerbos"));
+    const tituloAnt = document.title;
+    document.title = "Verbos " + estado.nivel + " - " + NOMBRE_T[t];
+    const restaurar = () => { document.title = tituloAnt; window.removeEventListener("afterprint", restaurar); };
+    window.addEventListener("afterprint", restaurar);
+    setTimeout(() => window.print(), 150);
+  });
 
   /* ═════════════ Exámenes oficiales ═════════════ */
   const EXA = (window.EXAMENES && window.EXAMENES.grupos) || [];

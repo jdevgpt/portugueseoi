@@ -300,3 +300,26 @@ body.bloqueado{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .apunte table.ampl-ej td:first-child{font-style:italic;color:var(--azul);width:55%}
 .apunte table.ampl-ej td{border-left:0;border-right:0}
 .apunte table.ampl-er td s{color:#a23}
+
+/* Botón y PDF de tabla de verbos */
+.herramientas .btn-verbos{grid-column:1/-1;background:var(--azul);color:#fff}
+.opciones label input[type=radio]{width:20px;height:20px;accent-color:var(--azul)}
+@media (min-width:700px){
+  .herramientas{grid-template-columns:1fr 150px 150px 200px}
+  .herramientas .btn-verbos{grid-column:auto}
+}
+@media print{
+  .hoja-verbos h1{font-family:Georgia,serif;color:#1d4f91;margin:0;font-size:18pt}
+  .hoja-verbos .cab-ej{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1d4f91;box-shadow:0 2px 0 #da291c;margin-bottom:4mm;padding-bottom:2mm}
+  .hoja-verbos .cab-ej p{margin:1mm 0 0;color:#4a5058;font-size:10pt}
+  .tabla-verbos-pdf{width:100%;border-collapse:collapse;font-size:8.6pt}
+  .tabla-verbos-pdf.estrecha{width:70%}
+  .tabla-verbos-pdf thead{display:table-header-group}
+  .tabla-verbos-pdf th{background:#1d4f91!important;color:#fff;padding:1.6mm 1.5mm;text-align:left;font-weight:700;border:1px solid #1d4f91}
+  .tabla-verbos-pdf td{border:1px solid #d5d9de;padding:1.1mm 1.5mm;vertical-align:top}
+  .tabla-verbos-pdf tr{break-inside:avoid}
+  .tabla-verbos-pdf tbody tr:nth-child(even) td{background:#f7f9fc!important}
+  .tabla-verbos-pdf tr.irr td{background:#e6e9ee!important}
+  .tabla-verbos-pdf td.es{color:#4a5058;font-style:italic;font-size:8pt}
+  .marca-irr{font-size:6.5pt;color:#da291c;font-weight:700}
+}

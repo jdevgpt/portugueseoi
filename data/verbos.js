@@ -58,7 +58,41 @@
     ["procurar", "buscar", "A2"], ["perguntar", "preguntar", "A2"], ["andar", "andar", "A2"],
     ["acabar", "acabar", "A2"], ["voltar", "volver", "A2"], ["visitar", "visitar", "A2"],
     ["receber", "recibir", "A2"], ["conseguir", "conseguir", "A2", { pres: "consigo consegues consegue conseguimos conseguem" }], ["sofrer", "sufrir", "A2"],
-    ["devolver", "devolver", "A2"], ["permitir", "permitir", "A2"], ["resolver", "resolver", "A2"]
+    ["devolver", "devolver", "A2"], ["permitir", "permitir", "A2"], ["resolver", "resolver", "A2"],
+    // ── Ampliación ──
+    ["ajudar", "ayudar", "A1"], ["cantar", "cantar", "A1"], ["dançar", "bailar", "A1"], ["nadar", "nadar", "A1"],
+    ["limpar", "limpiar", "A1"], ["lavar", "lavar", "A1"], ["cozinhar", "cocinar", "A1"], ["entrar", "entrar", "A1"],
+    ["fechar", "cerrar", "A1"], ["mostrar", "mostrar", "A1"], ["olhar", "mirar", "A1"], ["preparar", "preparar", "A1"],
+    ["telefonar", "telefonear", "A1"], ["tocar", "tocar", "A1"], ["usar", "usar", "A1"], ["descansar", "descansar", "A1"],
+    ["ensinar", "enseñar", "A1"], ["explicar", "explicar", "A1"], ["jogar", "jugar", "A1"], ["levar", "llevar", "A1"],
+    ["pintar", "pintar", "A1"], ["praticar", "practicar", "A1"], ["chamar", "llamar", "A1"], ["arrumar", "ordenar", "A1"],
+    ["aceitar", "aceptar", "A2", { part: "aceite" }], ["acreditar (em)", "creer en", "A2"], ["alugar", "alquilar", "A2"],
+    ["atravessar", "cruzar", "A2"], ["avisar", "avisar", "A2"], ["cancelar", "cancelar", "A2"], ["combinar", "quedar; combinar", "A2"],
+    ["conversar", "conversar", "A2"], ["desejar", "desear", "A2"], ["emprestar", "prestar", "A2"], ["enviar", "enviar", "A2"],
+    ["estacionar", "aparcar", "A2"], ["evitar", "evitar", "A2"], ["faltar", "faltar", "A2"], ["guardar", "guardar", "A2"],
+    ["melhorar", "mejorar", "A2"], ["organizar", "organizar", "A2"], ["parar", "parar", "A2"], ["partilhar", "compartir", "A2"],
+    ["poupar", "ahorrar", "A2"], ["preocupar-se (com)", "preocuparse", "A2"], ["reclamar", "reclamar", "A2"], ["reservar", "reservar", "A2"],
+    ["tentar", "intentar", "A2"], ["terminar", "terminar", "A2"], ["tirar", "quitar; sacar", "A2"], ["trocar", "cambiar", "A2"],
+    ["escolher", "elegir", "A2"], ["nascer", "nacer", "A2"], ["crescer", "crecer", "A2"], ["parecer", "parecer", "A2"],
+    ["oferecer", "regalar; ofrecer", "A2"], ["agradecer", "agradecer", "A2"], ["aparecer", "aparecer", "A2"], ["morrer", "morir", "A2", { part: "morto" }],
+    ["mexer", "mover; remover", "A2"], ["cumprir", "cumplir", "A2"], ["desistir", "desistir", "A2"], ["insistir", "insistir", "A2"],
+    ["existir", "existir", "A2"], ["admitir", "admitir", "A2"], ["proteger", "proteger", "B1"], ["merecer", "merecer", "B1"],
+    ["conduzir", "conducir", "A2", { pres: "conduzo conduzes conduz conduzimos conduzem" }],
+    ["traduzir", "traducir", "A2", { pres: "traduzo traduzes traduz traduzimos traduzem" }],
+    ["produzir", "producir", "B1", { pres: "produzo produzes produz produzimos produzem" }],
+    ["medir", "medir", "A2", { pres: "meço medes mede medimos medem" }],
+    ["sorrir", "sonreír", "A2", { pres: "sorrio sorris sorri sorrimos sorriem" }],
+    ["mentir", "mentir", "A2", { pres: "minto mentes mente mentimos mentem" }],
+    ["repetir", "repetir", "A2", { pres: "repito repetes repete repetimos repetem" }],
+    ["divertir-se", "divertirse", "A2", { pres: "divirto divertes diverte divertimos divertem" }],
+    ["despir", "desvestir", "A2", { pres: "dispo despes despe despimos despem" }],
+    ["tossir", "toser", "A2", { pres: "tusso tosses tosse tossimos tossem" }],
+    ["descobrir", "descubrir", "A2", { pres: "descubro descobres descobre descobrimos descobrem", part: "descoberto" }],
+    ["cobrir", "cubrir", "B1", { pres: "cubro cobres cobre cobrimos cobrem", part: "coberto" }],
+    ["construir", "construir", "B1", { pres: "construo constróis constrói construímos constroem", pps: "construí construíste construiu construímos construíram", imp: "construía construías construía construíamos construíam" }],
+    ["caber", "caber", "B1", { pres: "caibo cabes cabe cabemos cabem", pps: "coube coubeste coube coubemos couberam" }],
+    ["passear", "pasear", "A2", { pres: "passeio passeias passeia passeamos passeiam", cpres: "passeie passeies passeie passeemos passeiem" }],
+    ["odiar", "odiar", "B1", { pres: "odeio odeias odeia odiamos odeiam", cpres: "odeie odeies odeie odiemos odeiem" }]
   ];
 
   const sp = (s) => s.split(" ");
@@ -84,6 +118,8 @@
       ir: { pres: ["o", "es", "e", "imos", "em"], pps: ["i", "iste", "iu", "imos", "iram"], imp: ["ia", "ias", "ia", "íamos", "iam"], part: "ido" }
     }[t];
     v.pres = irr.pres ? sp(irr.pres) : R.pres.map((e) => st + e);
+    if (!irr.pres && t === "er" && st.endsWith("c")) v.pres[0] = st.slice(0, -1) + "ço";   // conhecer → conheço
+    if (!irr.pres && t !== "ar" && st.endsWith("g")) v.pres[0] = st.slice(0, -1) + "jo";   // proteger → protejo
     v.pps = irr.pps ? sp(irr.pps) : R.pps.map((e, i) => (i === 0 && t === "ar" ? suaveE(st) : st) + e);
     v.imp = irr.imp ? sp(irr.imp) : R.imp.map((e) => st + e);
     const fs = irr.fut || inf;
@@ -98,7 +134,8 @@
     }
     // ── Tiempos de B1 ──
     // presente do conjuntivo (a partir de la forma de «você» del imperativo)
-    if (inf === "ir") v.cpres = sp("vá vás vá vamos vão");
+    if (irr.cpres) v.cpres = sp(irr.cpres);
+    else if (inf === "ir") v.cpres = sp("vá vás vá vamos vão");
     else if (inf === "dar") v.cpres = sp("dê dês dê demos deem");
     else {
       const pc = v.impv[1], vo = pc.slice(-1), stc = pc.slice(0, -1);
@@ -121,6 +158,14 @@
   }
 
   const VERBOS = LISTA.map(conjugar);
+  // Irregularidad por tiempo: se compara con la conjugación regular teórica
+  VERBOS.forEach((x, i) => {
+    const e = LISTA[i], irr = e[3] || {};
+    const reg = conjugar([e[0], e[1], e[2], irr.tema ? { tema: irr.tema } : {}]).v;
+    x.irrT = {};
+    Object.keys(x.v).forEach((t) => { x.irrT[t] = JSON.stringify(x.v[t]) !== JSON.stringify(reg[t]); });
+    if (x.inf === "ir" || x.inf === "dar") x.irrT.cpres = true;
+  });
   window.VERBOS = { lista: VERBOS, pessoas: PESSOAS, tiempos: {
     pres: "presente", pps: "pretérito perfeito simples", imp: "pretérito imperfeito",
     fut: "futuro", cond: "condicional", impv: "imperativo", part: "particípio",
