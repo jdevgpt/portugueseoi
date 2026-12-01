@@ -332,23 +332,104 @@
     $("#btnEjGenerar").style.opacity = k ? 1 : 0.5;
   }
 
-  const hueco = (p) => p.includes("___") ? p.replace(/___/g, '<span class="hueco"></span>') : p + ' <span class="hueco"></span>';
+  // Hueco: línea para imprimir o casilla para escribir
+  const hueco = (p, inter) => {
+    const h = inter ? '<input class="resp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Respuesta">' : '<span class="hueco"></span>';
+    return p.includes("___") ? p.replace(/___/g, h) : p + " " + h;
+  };
 
-  function htmlLote(conSol) {
+  function htmlLote(conSol, inter) {
     let num = 0, h = "";
     lote.secciones.forEach((sec, si) => {
       h += `<div class="ej-sec"><h3><span class="ej-num">${si + 1}</span> ${sec.titulo} <small>${sec.nivel}</small></h3><p class="ej-inst">${sec.inst}</p><ol start="${num + 1}">`;
-      sec.items.forEach((it) => { h += `<li>${hueco(it.p)}${conSol ? ` <span class="sol">${it.s}</span>` : ""}</li>`; });
+      sec.items.forEach((it, ii) => {
+        h += `<li data-s="${si}" data-i="${ii}">${hueco(it.p, inter)}${inter ? ' <span class="veredicto"></span>' : ""}${conSol || inter ? ` <span class="sol">${it.s}</span>` : ""}</li>`;
+      });
       h += `</ol></div>`;
       num += sec.items.length;
     });
     return h;
   }
 
+  /* ── Corrección ── */
+  const ARTS = /^(o|a|os|as|um|uma|uns|umas|el|la|los|las|un|una|unos|unas) /;
+  function limpiar(t, conAcentos) {
+    let x = (t || "").toLowerCase().replace(/\([^)]*\)/g, " ").replace(/[«»"“”¿?¡!.,;:…]/g, " ").replace(/[‐-―]/g, "-").replace(/\s+/g, " ").trim();
+    if (!conAcentos) x = x.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    return x;
+  }
+  // Devuelve "ok", "tilde" (solo falla la tilde) o "mal"
+  function comparar(resp, sol) {
+    const r1 = limpiar(resp, true), r0 = limpiar(resp, false);
+    if (!r1) return "vacio";
+    const alts = sol.split(/\s*\/\s*/).concat([sol]);
+    let tilde = false;
+    for (const a of alts) {
+      const s1 = limpiar(a, true), s0 = limpiar(a, false);
+      if (r1 === s1 || r1.replace(ARTS, "") === s1.replace(ARTS, "")) return "ok";
+      if (r0 === s0 || r0.replace(ARTS, "") === s0.replace(ARTS, "")) tilde = true;
+    }
+    return tilde ? "tilde" : "mal";
+  }
+  function corregirItem(li) {
+    const it = lote.secciones[+li.dataset.s].items[+li.dataset.i];
+    const ins = [...li.querySelectorAll("input.resp")];
+    const partes = it.s.split(/\s*\/\s*/);
+    let res;
+    if (ins.length > 1 && partes.length === ins.length) {
+      const rs = ins.map((inp, k) => comparar(inp.value, partes[k]));
+      ins.forEach((inp, k) => { inp.classList.remove("ok", "mal", "tilde"); if (rs[k] !== "vacio") inp.classList.add(rs[k]); });
+      res = rs.includes("vacio") ? "vacio" : rs.every((r) => r === "ok") ? "ok" : rs.every((r) => r !== "mal") ? "tilde" : "mal";
+    } else {
+      res = comparar(ins.map((i) => i.value).join(" "), it.s);
+      ins.forEach((inp) => { inp.classList.remove("ok", "mal", "tilde"); if (res !== "vacio") inp.classList.add(res); });
+    }
+    li.classList.remove("ok", "mal", "tilde");
+    const v = li.querySelector(".veredicto");
+    if (res === "vacio") { v.textContent = ""; return res; }
+    li.classList.add(res);
+    v.textContent = res === "ok" ? "✔" : res === "tilde" ? "Revisa la tilde" : "✘";
+    return res;
+  }
+  function corregirTodo() {
+    let ok = 0, tot = 0, resp = 0;
+    document.querySelectorAll("#ejPreview li[data-s]").forEach((li) => {
+      tot++;
+      const r = corregirItem(li);
+      if (r !== "vacio") resp++;
+      if (r === "ok") ok++;
+    });
+    const pct = tot ? Math.round((ok / tot) * 100) : 0;
+    $("#ejNota").innerHTML = `<b>${ok}</b> de <b>${tot}</b> correctas (${pct} %)` + (resp < tot ? ` · ${tot - resp} sin responder` : "");
+    $("#ejNota").className = "ej-nota " + (pct >= 80 ? "bien" : pct >= 50 ? "regular" : "flojo");
+  }
+
   let verSol = false;
   function pintarLote() {
-    $("#ejPreview").innerHTML = lote ? `<div class="tarjeta ejercicios">${htmlLote(verSol)}</div>` : "";
-    $("#btnEjSol").disabled = !lote;
+    if (!lote) { $("#ejPreview").innerHTML = ""; return; }
+    $("#ejPreview").innerHTML = `<div class="tarjeta ejercicios interactivo">${htmlLote(false, true)}
+      <div class="ej-barra-corr"><div id="ejNota" class="ej-nota">Escribe tus respuestas y pulsa «Comprobar».</div>
+      <div class="ej-botones"><button class="btn prim" id="btnComprobar">✔ Comprobar</button><button class="btn" id="btnBorrarResp">Borrar respuestas</button></div></div></div>`;
+    $("#btnEjSol").disabled = false;
+    verSol = false; actualizarSol();
+    const inputs = [...document.querySelectorAll("#ejPreview input.resp")];
+    inputs.forEach((inp, k) => {
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); corregirItem(inp.closest("li")); const sig = inputs[k + 1]; if (sig) sig.focus(); }
+      });
+      inp.addEventListener("input", () => { inp.classList.remove("ok", "mal", "tilde"); const li = inp.closest("li"); li.classList.remove("ok", "mal", "tilde"); li.querySelector(".veredicto").textContent = ""; });
+      inp.addEventListener("blur", () => { if (inp.value.trim()) corregirItem(inp.closest("li")); });
+    });
+    $("#btnComprobar").addEventListener("click", corregirTodo);
+    $("#btnBorrarResp").addEventListener("click", () => {
+      inputs.forEach((i) => { i.value = ""; i.classList.remove("ok", "mal", "tilde"); });
+      document.querySelectorAll("#ejPreview li[data-s]").forEach((li) => { li.classList.remove("ok", "mal", "tilde"); li.querySelector(".veredicto").textContent = ""; });
+      $("#ejNota").className = "ej-nota"; $("#ejNota").textContent = "Escribe tus respuestas y pulsa «Comprobar».";
+    });
+  }
+  function actualizarSol() {
+    const c = document.querySelector("#ejPreview .ejercicios");
+    if (c) c.classList.toggle("ver-sol", verSol);
     $("#btnEjSol").textContent = verSol ? "Ocultar soluciones" : "Ver soluciones";
   }
 
@@ -360,11 +441,10 @@
       if (g && g.items.length) secciones.push({ titulo: t.titulo, nivel: niv, inst: g.inst, items: g.items });
     });
     lote = { secciones: $("#ejMezclar").checked ? barajar(secciones) : secciones, niveles: nivelesSel() };
-    verSol = false;
     $("#btnEjGenerar").textContent = "Otra tanda";
     pintarLote(); pintarTotal();
   });
-  $("#btnEjSol").addEventListener("click", () => { verSol = !verSol; pintarLote(); });
+  $("#btnEjSol").addEventListener("click", () => { verSol = !verSol; actualizarSol(); });
 
   function imprimirEjercicios() {
     if (!lote) return;

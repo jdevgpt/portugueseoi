@@ -323,3 +323,20 @@ body.bloqueado{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   .tabla-verbos-pdf td.es{color:#4a5058;font-style:italic;font-size:8pt}
   .marca-irr{font-size:6.5pt;color:#da291c;font-weight:700}
 }
+
+/* Ejercicios interactivos */
+.ejercicios input.resp{font:inherit;font-size:16px;min-width:110px;width:9em;max-width:100%;padding:4px 8px;margin:2px 3px;border:none;border-bottom:2px solid var(--gris-500);background:#f6f8fc;border-radius:6px 6px 0 0;color:var(--gris-900)}
+.ejercicios input.resp:focus{outline:none;border-bottom-color:var(--azul);background:var(--azul-claro)}
+.ejercicios input.resp.ok{border-bottom-color:#1f8a4c;background:#e3f4ea;color:#14663a;font-weight:700}
+.ejercicios input.resp.mal{border-bottom-color:#c62828;background:#fde8e8;color:#9b1c1c}
+.ejercicios input.resp.tilde{border-bottom-color:#c98a00;background:#fff4d6;color:#7a5200}
+.ejercicios.interactivo .sol{display:none}
+.ejercicios.interactivo li.mal .sol,.ejercicios.interactivo li.tilde .sol,.ejercicios.interactivo.ver-sol .sol{display:inline-block}
+.ejercicios li.mal .sol{background:#e3f2ea}
+.veredicto{font-weight:800;margin-left:4px;font-size:.9rem}
+li.ok .veredicto{color:#1f8a4c}
+li.mal .veredicto{color:#c62828}
+li.tilde .veredicto{color:#a06e00;font-size:.78rem;font-weight:700}
+.ej-barra-corr{position:sticky;bottom:86px;background:#fff;border-top:2px solid var(--azul-claro);padding-top:10px;margin-top:10px}
+.ej-nota{font-size:.95rem;margin-bottom:8px;color:var(--gris-700)}
+.ej-nota.bien{color:#1f8a4c}.ej-nota.regular{color:#a06e00}.ej-nota.flojo{color:#c62828}
