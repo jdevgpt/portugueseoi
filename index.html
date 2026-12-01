@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=1.7.0">
+<link rel="stylesheet" href="css/styles.css?v=1.8.0">
 </head>
 <body>
 
@@ -144,7 +144,10 @@
     <div class="caja-cuerpo opciones">
       <p class="peq" id="verbosInfo"></p>
       <div id="verbosTiempos"></div>
-      <label><input type="checkbox" id="verbosSoloIrr"> Solo verbos irregulares</label>
+      <p class="peq" style="margin:10px 0 2px"><b>Tablas que incluir:</b></p>
+      <label><input type="checkbox" id="verbosReg" checked> Regulares</label>
+      <label><input type="checkbox" id="verbosIrr" checked> Irregulares</label>
+      <label><input type="checkbox" id="verbosEsp" checked> Casos especiales (ortografía y tilde)</label>
       <label><input type="checkbox" id="verbosTrad" checked> Incluir traducción al español</label>
       <button class="btn prim" id="btnVerbosPdf" style="width:100%;margin-top:10px">Descargar tabla en PDF</button>
     </div>
@@ -153,14 +156,14 @@
 
 <div id="impresion"></div>
 
-<script src="data/a1.js?v=1.7.0"></script>
-<script src="data/a2.js?v=1.7.0"></script>
-<script src="data/b1.js?v=1.7.0"></script>
-<script src="data/verbos.js?v=1.7.0"></script>
-<script src="data/ampliacion.js?v=1.7.0"></script>
-<script src="data/glosario.js?v=1.7.0"></script>
-<script src="data/ejercicios.js?v=1.7.0"></script>
-<script src="data/examenes.js?v=1.7.0"></script>
-<script src="js/app.js?v=1.7.0"></script>
+<script src="data/a1.js?v=1.8.0"></script>
+<script src="data/a2.js?v=1.8.0"></script>
+<script src="data/b1.js?v=1.8.0"></script>
+<script src="data/verbos.js?v=1.8.0"></script>
+<script src="data/ampliacion.js?v=1.8.0"></script>
+<script src="data/glosario.js?v=1.8.0"></script>
+<script src="data/ejercicios.js?v=1.8.0"></script>
+<script src="data/examenes.js?v=1.8.0"></script>
+<script src="js/app.js?v=1.8.0"></script>
 </body>
 </html>

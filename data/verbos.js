@@ -100,13 +100,17 @@
   function tipoDe(r, irr) { return (irr && irr.tema) || (r.endsWith("ar") ? "ar" : r.endsWith("er") ? "er" : "ir"); }
   // ajuste ortográfico ante e: c→qu, g→gu, ç→c
   function suaveE(st) {
+    if (PURO) return st;
     if (st.endsWith("c")) return st.slice(0, -1) + "qu";
     if (st.endsWith("g")) return st.slice(0, -1) + "gu";
     if (st.endsWith("ç")) return st.slice(0, -1) + "c";
     return st;
   }
 
-  function conjugar(entry) {
+  let PURO = false; // si es true, se conjuga sin ningún ajuste ortográfico (modelo teórico)
+  function conjugar(entry, opts) {
+    PURO = !!(opts && opts.puro);
+    const BASE = !!(opts && opts.base); // sin formas especiales de ir/dar
     const [infTxt, es, nivel, irr = {}] = entry;
     const inf = raiz(infTxt);
     const t = tipoDe(inf, irr);
@@ -118,8 +122,8 @@
       ir: { pres: ["o", "es", "e", "imos", "em"], pps: ["i", "iste", "iu", "imos", "iram"], imp: ["ia", "ias", "ia", "íamos", "iam"], part: "ido" }
     }[t];
     v.pres = irr.pres ? sp(irr.pres) : R.pres.map((e) => st + e);
-    if (!irr.pres && t === "er" && st.endsWith("c")) v.pres[0] = st.slice(0, -1) + "ço";   // conhecer → conheço
-    if (!irr.pres && t !== "ar" && st.endsWith("g")) v.pres[0] = st.slice(0, -1) + "jo";   // proteger → protejo
+    if (!PURO && !irr.pres && t === "er" && st.endsWith("c")) v.pres[0] = st.slice(0, -1) + "ço";   // conhecer → conheço
+    if (!PURO && !irr.pres && t !== "ar" && st.endsWith("g")) v.pres[0] = st.slice(0, -1) + "jo";   // proteger → protejo
     v.pps = irr.pps ? sp(irr.pps) : R.pps.map((e, i) => (i === 0 && t === "ar" ? suaveE(st) : st) + e);
     v.imp = irr.imp ? sp(irr.imp) : R.imp.map((e) => st + e);
     const fs = irr.fut || inf;
@@ -135,8 +139,8 @@
     // ── Tiempos de B1 ──
     // presente do conjuntivo (a partir de la forma de «você» del imperativo)
     if (irr.cpres) v.cpres = sp(irr.cpres);
-    else if (inf === "ir") v.cpres = sp("vá vás vá vamos vão");
-    else if (inf === "dar") v.cpres = sp("dê dês dê demos deem");
+    else if (inf === "ir" && !BASE) v.cpres = sp("vá vás vá vamos vão");
+    else if (inf === "dar" && !BASE) v.cpres = sp("dê dês dê demos deem");
     else {
       const pc = v.impv[1], vo = pc.slice(-1), stc = pc.slice(0, -1);
       v.cpres = [stc + vo, stc + vo + "s", stc + vo, stc + vo + "mos", stc + vo + "m"];
@@ -158,14 +162,37 @@
   }
 
   const VERBOS = LISTA.map(conjugar);
-  // Irregularidad por tiempo: se compara con la conjugación regular teórica
+  // Clasificación por tiempo: regular · caso especial (ortografía / tilde / doble participio) · irregular
+  const sinTilde = (a) => JSON.stringify(a).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const DOBLE_PART = { pagar: "pago / pagado", ganhar: "ganho / ganhado", gastar: "gasto / gastado", aceitar: "aceite / aceitado", morrer: "morto / morrido" };
+  function motivoOrto(inf) {
+    if (/car$/.test(inf)) return "c → qu ante e";
+    if (/gar$/.test(inf)) return "g → gu ante e";
+    if (/çar$/.test(inf)) return "ç → c ante e";
+    if (/cer$/.test(inf)) return "c → ç ante o, a";
+    if (/g(er|ir)$/.test(inf)) return "g → j ante o, a";
+    return "tilde";
+  }
   VERBOS.forEach((x, i) => {
     const e = LISTA[i], irr = e[3] || {};
-    const reg = conjugar([e[0], e[1], e[2], irr.tema ? { tema: irr.tema } : {}]).v;
-    x.irrT = {};
-    Object.keys(x.v).forEach((t) => { x.irrT[t] = JSON.stringify(x.v[t]) !== JSON.stringify(reg[t]); });
-    if (x.inf === "ir" || x.inf === "dar") x.irrT.cpres = true;
+    const sinIrr = [e[0], e[1], e[2], irr.tema ? { tema: irr.tema } : {}];
+    const orto = conjugar(sinIrr, { base: true }).v;
+    const puro = conjugar(sinIrr, { puro: true, base: true }).v;
+    const inf = raiz(e[0]);
+    x.cat = {}; x.motivo = {}; x.irrT = {};
+    Object.keys(x.v).forEach((t) => {
+      const real = JSON.stringify(x.v[t]);
+      let c;
+      if (real === JSON.stringify(puro[t])) c = "reg";
+      else if (real === JSON.stringify(orto[t]) || sinTilde(x.v[t]) === sinTilde(puro[t])) c = "esp";
+      else c = "irr";
+      if (t === "part" && DOBLE_PART[inf]) { c = "esp"; x.motivo[t] = "doble participio: " + DOBLE_PART[inf]; }
+      else if (c === "esp") x.motivo[t] = real === JSON.stringify(orto[t]) && real !== sinTilde(x.v[t]) ? motivoOrto(inf) : motivoOrto(inf) === "tilde" ? "tilde" : motivoOrto(inf);
+      x.cat[t] = c;
+      x.irrT[t] = c === "irr";
+    });
   });
+  conjugar(LISTA[0]); // deja el modo normal activo
   window.VERBOS = { lista: VERBOS, pessoas: PESSOAS, tiempos: {
     pres: "presente", pps: "pretérito perfeito simples", imp: "pretérito imperfeito",
     fut: "futuro", cond: "condicional", impv: "imperativo", part: "particípio",

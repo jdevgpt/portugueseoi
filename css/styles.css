@@ -340,3 +340,16 @@ li.tilde .veredicto{color:#a06e00;font-size:.78rem;font-weight:700}
 .ej-barra-corr{position:sticky;bottom:86px;background:#fff;border-top:2px solid var(--azul-claro);padding-top:10px;margin-top:10px}
 .ej-nota{font-size:.95rem;margin-bottom:8px;color:var(--gris-700)}
 .ej-nota.bien{color:#1f8a4c}.ej-nota.regular{color:#a06e00}.ej-nota.flojo{color:#c62828}
+
+@media print{
+  .grupo-verbos{margin-bottom:6mm}
+  .grupo-verbos + .grupo-verbos{page-break-before:always}
+  .grupo-verbos h2{font-family:Georgia,serif;font-size:14pt;margin:0 0 1mm;color:#1d4f91;display:flex;align-items:center;gap:3mm}
+  .grupo-verbos h2 span{font-family:system-ui,sans-serif;font-size:9pt;background:#e8eef8;color:#1d4f91;border-radius:3mm;padding:.5mm 2.5mm}
+  .grupo-irr h2{color:#b3261e}.grupo-irr h2 span{background:#fde8e8;color:#b3261e}
+  .grupo-irr .tabla-verbos-pdf th{background:#b3261e!important;border-color:#b3261e}
+  .grupo-esp h2{color:#8a6100}.grupo-esp h2 span{background:#fff4d6;color:#8a6100}
+  .grupo-esp .tabla-verbos-pdf th{background:#a87700!important;border-color:#a87700}
+  .desc-grupo{margin:0 0 2.5mm;font-size:9pt;color:#4a5058;font-style:italic}
+  .tabla-verbos-pdf td.motivo{font-size:7.8pt;color:#8a6100;white-space:nowrap}
+}
