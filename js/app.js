@@ -415,10 +415,9 @@
     const inputs = [...document.querySelectorAll("#ejPreview input.resp")];
     inputs.forEach((inp, k) => {
       inp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); corregirItem(inp.closest("li")); const sig = inputs[k + 1]; if (sig) sig.focus(); }
+        if (e.key === "Enter") { e.preventDefault(); const sig = inputs[k + 1]; if (sig) sig.focus(); else $("#btnComprobar").focus(); }
       });
       inp.addEventListener("input", () => { inp.classList.remove("ok", "mal", "tilde"); const li = inp.closest("li"); li.classList.remove("ok", "mal", "tilde"); li.querySelector(".veredicto").textContent = ""; });
-      inp.addEventListener("blur", () => { if (inp.value.trim()) corregirItem(inp.closest("li")); });
     });
     $("#btnComprobar").addEventListener("click", corregirTodo);
     $("#btnBorrarResp").addEventListener("click", () => {
