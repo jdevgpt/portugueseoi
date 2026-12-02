@@ -6,6 +6,7 @@ Webapp para consultar y descargar en PDF apuntes de **portugués europeo** organ
 - Bloques por nivel: fonética y ortografía, gramática, léxico y vocabulario, funciones comunicativas.
 - Marca los temas que quieras (de uno o varios niveles) y pulsa **Descargar PDF** → «Guardar como PDF» o imprimir.
 - Opciones de PDF: portada, índice y un tema por página.
+- **Conjugador** en la pantalla de inicio: cualquier verbo en portugués o en español (o una forma conjugada), todos los tiempos, formas irregulares en rojo y descarga en PDF.
 - **Tablas de verbos** conjugados por nivel (presente, perfeito, imperfeito, futuro, condicional, imperativo, particípios).
 - **Ejercicios de repaso** generados a partir de los temas marcados, descargables en PDF con las soluciones en una hoja final aparte.
 - **Traductor** español ↔ portugués de Portugal (glosario propio sin conexión + traducción de frases por Internet).

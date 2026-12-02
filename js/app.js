@@ -110,7 +110,7 @@
     $("#btnPdf").disabled = !ok;
     $("#btnPdf").style.opacity = ok ? 1 : 0.5;
     $("#btnPdf").textContent = vista === "ejercicios" ? "Descargar ejercicios" : "Descargar PDF";
-    document.querySelector(".barra").style.display = (vista === "traductor" || vista === "examenes") ? "none" : "";
+    document.querySelector(".barra").style.display = (vista === "apuntes" || vista === "ejercicios") ? "" : "none";
     pintarInfoEj();
   }
 
@@ -247,16 +247,17 @@
 
 
   /* ═════════════ Pestañas ═════════════ */
-  let vista = "apuntes";
+  let vista = "inicio";
   let lote = null; // ejercicios generados
-  document.querySelectorAll("#pestanas button").forEach((b) => b.addEventListener("click", () => {
-    vista = b.dataset.vista;
-    document.querySelectorAll("#pestanas button").forEach((x) => x.classList.toggle("activa", x === b));
-    document.querySelectorAll(".vista").forEach((v) => v.classList.toggle("activa", v.id === "vista-" + vista));
+  function irA(v) {
+    vista = v;
+    document.querySelectorAll("#pestanas button").forEach((x) => x.classList.toggle("activa", x.dataset.vista === v));
+    document.querySelectorAll(".vista").forEach((el) => el.classList.toggle("activa", el.id === "vista-" + v));
     pintarTotal();
     window.scrollTo(0, 0);
-    if (vista === "traductor") setTimeout(() => $("#trTexto").focus(), 50);
-  }));
+    if (v === "traductor") setTimeout(() => $("#trTexto").focus(), 50);
+  }
+  document.querySelectorAll("#pestanas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 
   /* ═════════════ Ejercicios ═════════════ */
   const EJ = window.EJERCICIOS || {};
@@ -619,6 +620,161 @@
     }).join("") || `<div class="bloque vacio">No hay modelos para este nivel.</div>`;
   }
   pintarExamenes();
+
+
+  /* ═════════════ Conjugador (pantalla de inicio) ═════════════ */
+  const AUX = {
+    pres: ["tenho", "tens", "tem", "temos", "têm"], imp: ["tinha", "tinhas", "tinha", "tínhamos", "tinham"],
+    fut: ["terei", "terás", "terá", "teremos", "terão"], cond: ["teria", "terias", "teria", "teríamos", "teriam"],
+    cpres: ["tenha", "tenhas", "tenha", "tenhamos", "tenham"], cimp: ["tivesse", "tivesses", "tivesse", "tivéssemos", "tivessem"],
+    cfut: ["tiver", "tiveres", "tiver", "tivermos", "tiverem"]
+  };
+  const PRON = ["me", "te", "se", "nos", "se"];
+  const FUT_END = ["ei", "ás", "á", "emos", "ão"], COND_END = ["ia", "ias", "ia", "íamos", "iam"];
+  const encl = (f, i) => (i === 3 ? f.replace(/s$/, "") : f) + "-" + PRON[i];
+  const mesocl = (f, i, ends) => { const e = ends[i]; return f.endsWith(e) ? f.slice(0, -e.length) + "-" + PRON[i] + "-" + e : f + "-" + PRON[i]; };
+  const procl = (f, i) => PRON[i] + " " + f;
+  // lista de tiempos: [clave, nombre, nivel, generador(v) → formas por persona, modoPronombre]
+  function tiemposDe(v) {
+    const cmp = (aux) => AUX[aux].map((a) => a + " " + v.part);
+    return [
+      { grupo: "Indicativo", items: [
+        ["Presente", "A1", v.pres, "encl", "", "pres"], ["Pretérito perfeito simples", "A2", v.pps, "encl", "", "pps"],
+        ["Pretérito perfeito composto", "A2", cmp("pres"), "aux"], ["Pretérito imperfeito", "A2", v.imp, "encl", "", "imp"],
+        ["Mais-que-perfeito composto", "B1", cmp("imp"), "aux"], ["Mais-que-perfeito simples", "B1", v.mqps, "encl", "", "mqps"],
+        ["Futuro", "A2", v.fut, "meso:fut", "", "fut"], ["Futuro composto", "B1", cmp("fut"), "aux"],
+        ["Condicional", "A2", v.cond, "meso:cond", "", "cond"], ["Condicional composto", "B1", cmp("cond"), "aux"] ] },
+      { grupo: "Conjuntivo", items: [
+        ["Presente", "B1", v.cpres, "procl", "que", "cpres"], ["Pretérito imperfeito", "B1", v.cimp, "procl", "se", "cimp"],
+        ["Futuro", "B1", v.cfut, "procl", "quando", "cfut"], ["Pretérito perfeito", "B1", cmp("cpres"), "proclaux", "que"],
+        ["Mais-que-perfeito", "B1", cmp("cimp"), "proclaux", "se"], ["Futuro composto", "B1", cmp("cfut"), "proclaux", "quando"] ] }
+    ];
+  }
+  function conPron(formas, modo, pron) {
+    if (!pron) return formas;
+    return formas.map((f, i) => {
+      if (modo === "encl") return encl(f, i);
+      if (modo === "meso:fut") return mesocl(f, i, FUT_END);
+      if (modo === "meso:cond") return mesocl(f, i, COND_END);
+      if (modo === "aux") { const [a, ...r] = f.split(" "); return encl(a, i) + " " + r.join(" "); }
+      if (modo === "procl" || modo === "proclaux") return procl(f, i);
+      return f;
+    });
+  }
+  const marcaIrr = (f, reg) => (reg && f !== reg ? `<span class="f-irr">${f}</span>` : f);
+
+  function htmlConjugacion(r) {
+    const v = r.v, P = VB.pessoas, pron = r.pronominal;
+    const reg = VB.regularTeorico ? VB.regularTeorico(r.inf.replace(/^pôr$/, "por")) : null;
+    const nombreInf = pron ? r.inf + "-se" : r.inf;
+    const es = r.es || (r.desdeEs ? r.desdeEs : "");
+    let h = `<div class="conj-cab"><div><h2>${nombreInf}</h2>${es ? `<p class="conj-es">🇪🇸 ${es}</p>` : ""}`;
+    if (r.desdeEs) h += `<p class="peq">Has buscado <b>${r.desdeEs}</b> en español → en portugués: <b>${nombreInf}</b></p>`;
+    if (r.nota) h += `<p class="peq conj-nota">ℹ️ ${r.nota}</p>`;
+    if (!r.conocido && r.regularPorRegla) h += `<p class="peq conj-aviso">⚠️ Este verbo no está en la lista de la app: se muestra según las reglas de conjugación regular. Si es un verbo español, pulsa «Traducir con Internet».</p>`;
+    if (pron) h += `<p class="peq conj-nota">ℹ️ Verbo pronominal: pronombre detrás en frases afirmativas (<i>levanto-me</i>) y delante con <i>que, se, quando, não…</i></p>`;
+    h += `</div><div class="conj-acciones"><button class="btn peq" id="btnConjPdf">📄 PDF</button>${!r.conocido && r.regularPorRegla ? '<button class="btn peq" id="btnConjOnline">🌐 Traducir con Internet</button>' : ""}</div></div>`;
+    h += `<div class="conj-formas"><span><b>Infinitivo</b> ${nombreInf}</span><span><b>Gerúndio</b> ${pron ? v.ger + "-se" : v.ger}</span><span><b>Particípio</b> ${v.part}</span></div>`;
+    h += `<p class="peq gris leyenda"><span class="f-irr">rojo</span> = forma irregular · las etiquetas indican el nivel en que se estudia cada tiempo</p>`;
+    tiemposDe(v).forEach((g) => {
+      h += `<h3 class="conj-grupo">${g.grupo}</h3><div class="conj-grid">`;
+      g.items.forEach(([nom, niv, formas, modo, conj, clave]) => {
+        const fp = conPron(formas, modo, pron);
+        const regF = reg && clave ? reg[clave] : null;
+        h += `<div class="conj-tiempo"><h4>${nom} <span class="niv niv-${niv}">${niv}</span></h4><table>` +
+          P.map((p, i) => `<tr><td class="p">${conj ? conj + " " : ""}${p}</td><td>${marcaIrr(fp[i], regF && !pron ? regF[i] : null)}</td></tr>`).join("") + `</table></div>`;
+      });
+      h += `</div>`;
+    });
+    // imperativo e infinitivo pessoal
+    const impv = v.impv, neg = [impv[1] + "s", impv[1], impv[2]];
+    const ia = pron ? [encl(impv[0], 1), impv[1] + "-se", impv[2] + "-se"] : impv;
+    const ineg = pron ? ["não te " + neg[0], "não se " + neg[1], "não se " + neg[2]] : neg.map((f) => "não " + f);
+    h += `<h3 class="conj-grupo">Imperativo e infinitivo pessoal</h3><div class="conj-grid">
+      <div class="conj-tiempo"><h4>Imperativo afirmativo <span class="niv niv-A2">A2</span></h4><table>${["tu", "você", "vocês"].map((p, i) => `<tr><td class="p">${p}</td><td>${marcaIrr(ia[i], reg && !pron ? reg.impv[i] : null)}</td></tr>`).join("")}</table></div>
+      <div class="conj-tiempo"><h4>Imperativo negativo <span class="niv niv-A2">A2</span></h4><table>${["tu", "você", "vocês"].map((p, i) => `<tr><td class="p">${p}</td><td>${ineg[i]}</td></tr>`).join("")}</table></div>
+      <div class="conj-tiempo"><h4>Infinitivo pessoal <span class="niv niv-B1">B1</span></h4><table>${P.map((p, i) => `<tr><td class="p">para ${p}</td><td>${v.infp[i]}</td></tr>`).join("")}</table></div>
+    </div>`;
+    return h;
+  }
+
+  let ultimoConj = null;
+  function mostrarConjugacion(texto) {
+    const out = $("#conjResultado");
+    $("#conjSug").innerHTML = ""; $("#conjSug").classList.remove("abierta");
+    const r = VB.conjugarLibre ? VB.conjugarLibre(texto) : null;
+    if (!r) { out.innerHTML = ""; return; }
+    if (r.error) { out.innerHTML = `<div class="tarjeta"><p>${r.error}</p></div>`; return; }
+    if (r.sugerencias) {
+      const titulo = r.desdeEs ? `«${r.desdeEs}» puede traducirse por:` : `«${r.forma}» es una forma de:`;
+      out.innerHTML = `<div class="tarjeta"><p>${titulo}</p><div class="conj-opciones">${r.sugerencias.map((s2) => `<button class="btn" data-v="${s2}">${s2}</button>`).join("")}</div></div>`;
+      out.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => { $("#conjInput").value = b.dataset.v; mostrarConjugacion(b.dataset.v); }));
+      return;
+    }
+    ultimoConj = r;
+    out.innerHTML = `<div class="tarjeta conj-res apunte">${htmlConjugacion(r)}</div>`;
+    $("#btnConjPdf").addEventListener("click", imprimirConjugacion);
+    const bo = $("#btnConjOnline");
+    if (bo) bo.addEventListener("click", async () => {
+      if (!navigator.onLine) { bo.textContent = "Sin conexión"; return; }
+      bo.textContent = "Traduciendo…";
+      try {
+        const resp = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(r.inf) + "&langpair=" + encodeURIComponent("es|pt-PT"));
+        const j = await resp.json();
+        let t = ((j.responseData && j.responseData.translatedText) || "").toLowerCase().trim().split(/[ ,;/]/)[0];
+        if (t && /(ar|er|ir|ôr|or)$/.test(t) && t !== r.inf) { $("#conjInput").value = t; mostrarConjugacion(t); const c = $("#conjResultado .conj-es"); if (c) c.textContent = "🇪🇸 " + r.inf + " (traducción automática)"; }
+        else bo.textContent = "Sin traducción";
+      } catch (e) { bo.textContent = "No disponible"; }
+    });
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function imprimirConjugacion() {
+    if (!ultimoConj) return;
+    $("#impresion").innerHTML = `<section class="hoja-conj apunte">${htmlConjugacion(ultimoConj)}</section>`;
+    const tituloAnt = document.title;
+    document.title = "Conjugacao " + ultimoConj.inf;
+    const restaurar = () => { document.title = tituloAnt; window.removeEventListener("afterprint", restaurar); };
+    window.addEventListener("afterprint", restaurar);
+    setTimeout(() => window.print(), 150);
+  }
+
+  // Sugerencias mientras se escribe
+  let sugIdx = -1;
+  function pintarSug() {
+    const q = $("#conjInput").value;
+    const lista = VB.sugerir ? VB.sugerir(q, 8) : [];
+    const ul = $("#conjSug");
+    sugIdx = -1;
+    if (!lista.length) { ul.innerHTML = ""; ul.classList.remove("abierta"); return; }
+    ul.innerHTML = lista.map((x) => x.por === "es"
+      ? `<li data-v="${x.pt}"><span class="sug-es">🇪🇸 ${x.es}</span> → <b>${x.pt}</b></li>`
+      : `<li data-v="${x.pt}"><b>${x.pt}</b> <span class="sug-es">${x.es}</span></li>`).join("");
+    ul.classList.add("abierta");
+    ul.querySelectorAll("li").forEach((li) => li.addEventListener("mousedown", (e) => { e.preventDefault(); $("#conjInput").value = li.dataset.v; mostrarConjugacion(li.dataset.v); }));
+  }
+  $("#conjInput").addEventListener("input", pintarSug);
+  $("#conjInput").addEventListener("keydown", (e) => {
+    const lis = [...document.querySelectorAll("#conjSug li")];
+    if (!lis.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      sugIdx = (sugIdx + (e.key === "ArrowDown" ? 1 : -1) + lis.length) % lis.length;
+      lis.forEach((li, i) => li.classList.toggle("sel", i === sugIdx));
+    } else if (e.key === "Enter" && sugIdx >= 0) { e.preventDefault(); $("#conjInput").value = lis[sugIdx].dataset.v; mostrarConjugacion(lis[sugIdx].dataset.v); }
+    else if (e.key === "Escape") { $("#conjSug").classList.remove("abierta"); }
+  });
+  $("#conjInput").addEventListener("blur", () => setTimeout(() => $("#conjSug").classList.remove("abierta"), 150));
+  $("#formConj").addEventListener("submit", (e) => { e.preventDefault(); $("#conjInput").blur(); mostrarConjugacion($("#conjInput").value); });
+  document.querySelectorAll(".conj-ejemplos [data-v]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); $("#conjInput").value = a.dataset.v; mostrarConjugacion(a.dataset.v); }));
+
+  // Accesos rápidos
+  document.querySelectorAll(".acceso").forEach((b) => b.addEventListener("click", () => {
+    const d = b.dataset.ir;
+    if (b.dataset.nivel && DATOS[b.dataset.nivel]) { estado.nivel = b.dataset.nivel; guardar(); pintarTodo(); }
+    if (d === "verbos") { irA("apuntes"); abrirVerbos(); return; }
+    irA(d);
+  }));
 
   pintarTodo();
 

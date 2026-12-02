@@ -353,3 +353,61 @@ li.tilde .veredicto{color:#a06e00;font-size:.78rem;font-weight:700}
   .desc-grupo{margin:0 0 2.5mm;font-size:9pt;color:#4a5058;font-style:italic}
   .tabla-verbos-pdf td.motivo{font-size:7.8pt;color:#8a6100;white-space:nowrap}
 }
+
+/* ═════════ Inicio y conjugador ═════════ */
+.conjugador{border-top-color:var(--rojo-pt)}
+.conj-form{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-top:8px}
+.conj-campo{position:relative}
+#conjInput{width:100%;min-height:48px;border:2px solid var(--azul-claro);border-radius:12px;padding:0 14px;font:inherit;font-size:1.1rem}
+#conjInput:focus{outline:none;border-color:var(--azul)}
+.conj-form .btn{min-height:48px}
+.conj-sug{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--gris-300);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);list-style:none;margin:0;padding:4px;z-index:30;max-height:320px;overflow:auto}
+.conj-sug.abierta{display:block}
+.conj-sug li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:.95rem}
+.conj-sug li:hover,.conj-sug li.sel{background:var(--azul-claro)}
+.sug-es{color:var(--gris-500);font-size:.85rem}
+.conj-ejemplos{margin-top:8px;color:var(--gris-500)}
+.conj-ejemplos a{color:var(--azul);font-weight:600}
+.conj-opciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.conj-cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.conj-cab h2{font-family:Georgia,serif;font-size:1.8rem;margin:0;color:var(--azul)}
+.conj-es{margin:2px 0 4px;color:var(--gris-700);font-size:1rem}
+.conj-nota{color:var(--azul)}
+.conj-aviso{color:#8a6100}
+.conj-acciones{display:flex;gap:8px;flex-wrap:wrap}
+.conj-formas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.conj-formas span{background:var(--azul-claro);border-radius:10px;padding:6px 10px;font-size:.92rem}
+.conj-formas b{color:var(--azul);margin-right:4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+.leyenda{margin:6px 0 0}
+.f-irr{color:#c62828;font-weight:700}
+.conj-grupo{font-family:Georgia,serif;color:var(--azul);margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--azul-claro)}
+.conj-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.conj-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:860px){.conj-grid{grid-template-columns:1fr 1fr 1fr}}
+.conj-tiempo{border:1px solid var(--gris-300);border-radius:12px;overflow:hidden;background:#fff}
+.conj-tiempo h4{margin:0!important;padding:8px 10px;background:var(--azul-claro);font-size:.92rem!important;color:var(--azul)!important;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.conj-tiempo table{margin:0!important;border:0}
+.conj-tiempo td{border:0!important;border-top:1px solid var(--gris-100)!important;padding:5px 10px!important;font-size:.95rem}
+.conj-tiempo td.p{color:var(--gris-500);width:44%;font-size:.84rem}
+.niv{font-family:system-ui,sans-serif;font-size:.68rem;font-weight:800;border-radius:6px;padding:2px 6px;color:#fff}
+.niv-A1{background:#2e7d32}.niv-A2{background:var(--azul)}.niv-B1{background:#8e24aa}
+.accesos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+@media(min-width:700px){.accesos{grid-template-columns:repeat(3,1fr)}}
+.acceso{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;border:0;border-radius:var(--radio);box-shadow:var(--sombra);padding:14px;min-height:118px;border-top:4px solid var(--azul);cursor:pointer}
+.acceso:active{transform:translateY(1px)}
+.acceso .ico{font-size:1.5rem;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--azul-claro);margin-bottom:4px}
+.acceso b{font-family:Georgia,serif;font-size:1.05rem;color:var(--azul)}
+.acceso small{color:var(--gris-500);font-size:.8rem;line-height:1.25}
+.pestanas{grid-template-columns:repeat(5,1fr)}
+@media (max-width:420px){.pestanas button{font-size:.68rem}}
+@media print{
+  .hoja-conj .conj-acciones,.hoja-conj .conj-aviso,.hoja-conj .leyenda{display:none}
+  .hoja-conj .conj-grid{grid-template-columns:1fr 1fr 1fr;gap:3mm}
+  .hoja-conj .conj-tiempo{break-inside:avoid}
+  .hoja-conj .conj-tiempo td{font-size:9pt;padding:1mm 2mm!important}
+  .hoja-conj .conj-tiempo h4{font-size:9pt!important;padding:1.5mm 2mm}
+  .hoja-conj .conj-grupo{font-size:13pt;margin:4mm 0 2mm}
+  .hoja-conj .conj-cab h2{font-size:24pt}
+  .niv,.niv-A1,.niv-A2,.niv-B1,.conj-tiempo h4,.conj-formas span{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#conjResultado{scroll-margin-top:64px}

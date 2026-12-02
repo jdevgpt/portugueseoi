@@ -156,6 +156,9 @@
     // infinitivo pessoal
     const ip = inf === "pôr" ? "por" : inf;
     v.infp = [inf, ip + "es", inf, ip + "mos", ip + "em"];
+    // gerúndio y mais-que-perfeito simples
+    v.ger = (inf === "pôr" ? "por" : inf).replace(/r$/, "ndo");
+    v.mqps = [b + "ra", b + "ras", b + "ra", bN + "ramos", b + "ram"];
     // mais-que-perfeito composto
     v.mqp = ["tinha", "tinhas", "tinha", "tínhamos", "tinham"].map((a) => a + " " + v.part);
     return { inf: infTxt, es, nivel, irregular: !!(irr.pres || irr.pps), v };
@@ -293,4 +296,173 @@
   if (A.A1) A.A1.bloques.push({ id: "verbos", titulo: "Verbos conjugados", temas: temasA1 });
   if (A.A2) A.A2.bloques.push({ id: "verbos", titulo: "Verbos conjugados", temas: temasA2 });
   if (A.B1) A.B1.bloques.push({ id: "verbos", titulo: "Verbos conjugados", temas: temasB1 });
+
+  /* ══════════════ Conjugador libre: cualquier verbo ══════════════ */
+  const quitarTilde = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const PORINF = {}; VERBOS.forEach((x, i) => { PORINF[raiz(x.inf)] = i; });
+  // Verbos irregulares que forman familias con prefijos
+  const FAMILIAS = {
+    fazer: "desfazer refazer satisfazer perfazer contrafazer",
+    dizer: "contradizer desdizer predizer bendizer maldizer",
+    ter: "manter conter obter deter reter entreter suster abster ater",
+    vir: "convir intervir provir sobrevir advir",
+    "pôr": "compor propor supor dispor expor impor opor repor depor transpor pospor antepor sobrepor decompor recompor indispor predispor",
+    ver: "prever rever antever entrever",
+    querer: "bem-querer malquerer",
+    valer: "equivaler",
+    seguir: "perseguir prosseguir",
+    sentir: "consentir pressentir ressentir",
+    vestir: "revestir investir",
+    pedir: "despedir expedir impedir",
+    cobrir: "encobrir recobrir",
+    ler: "reler", crer: "descrer",
+    conhecer: "reconhecer desconhecer"
+  };
+  const DERIV = {};
+  Object.keys(FAMILIAS).forEach((b) => FAMILIAS[b].split(" ").forEach((d) => { DERIV[d] = b; }));
+  function derivado(inf) {
+    const base = DERIV[inf];
+    if (!base || PORINF[base] === undefined) return null;
+    {
+      const bTxt = base === "pôr" ? "por" : base;
+      {
+        const pref = inf.slice(0, -bTxt.length);
+        const orig = VERBOS[PORINF[base]].v, v = {};
+        Object.keys(orig).forEach((t) => {
+          const pon = (f) => {
+            const partes = f.split(" ");
+            let w = partes[partes.length - 1];
+            if (base === "pôr" && (w === "pôr")) w = "por";
+            let r = pref + w;
+            if (base === "ter" || base === "vir") r = r.replace(/tem$/, "tém").replace(/tens$/, "téns").replace(/vem$/, "vém").replace(/vens$/, "véns");
+            partes[partes.length - 1] = r;
+            return partes.join(" ");
+          };
+          v[t] = Array.isArray(orig[t]) ? orig[t].map(pon) : pon(orig[t]);
+        });
+        if (base === "pôr") { v.infp = [inf, inf + "es", inf, inf + "mos", inf + "em"]; v.ger = pref + "pondo"; }
+        return { inf, v, nota: `Se conjuga como <b>${base}</b>.`, irregular: true };
+      }
+    }
+  }
+  // Patrones regulares con particularidades
+  function patron(inf) {
+    let m;
+    if ((m = inf.match(/^(.*)ear$/))) {            // passear, pentear, recear…
+      const r = m[1];
+      return { irr: { pres: `${r}eio ${r}eias ${r}eia ${r}eamos ${r}eiam`, cpres: `${r}eie ${r}eies ${r}eie ${r}eemos ${r}eiem` }, nota: "Verbo en <b>-ear</b>: añade una <i>i</i> en las formas acentuadas en la raíz (<i>passeio</i>)." };
+    }
+    if ((m = inf.match(/^(.*)uir$/)) && !/(g|q)uir$/.test(inf)) {   // incluir, possuir, distribuir…
+      const r = m[1] + "u";
+      return { irr: { pres: `${r}o ${r}is ${r}i ${r}ímos ${r}em`, pps: `${r}í ${r}íste ${r}iu ${r}ímos ${r}íram`, imp: `${r}ía ${r}ías ${r}ía ${r}íamos ${r}íam`, part: `${r}ído` }, nota: "Verbo en <b>-uir</b>: terminaciones <i>-uis, -ui</i> y tilde en <i>-uí</i>." };
+    }
+    if ((m = inf.match(/^(.*)air$/))) {            // atrair, distrair…
+      const r = m[1] + "a";
+      return { irr: { pres: `${r}io ${r}is ${r}i ${r}ímos ${r}em`, pps: `${r}í ${r}íste ${r}iu ${r}ímos ${r}íram`, imp: `${r}ía ${r}ías ${r}ía ${r}íamos ${r}íam`, part: `${r}ído` }, nota: "Se conjuga como <b>sair</b>." };
+    }
+    if ((m = inf.match(/^(.*)uzir$/))) {           // introduzir, reduzir…
+      const r = m[1] + "uz";
+      return { irr: { pres: `${r}o ${r}es ${m[1]}uz ${r}imos ${r}em` }, nota: "Verbo en <b>-uzir</b>: 3.ª persona sin <i>-e</i> (<i>conduz</i>)." };
+    }
+    if ((m = inf.match(/^(.*)guir$/))) {           // distinguir, extinguir
+      return { irr: { pres: `${m[1]}go ${m[1]}gues ${m[1]}gue ${m[1]}guimos ${m[1]}guem` }, nota: "Verbo en <b>-guir</b>: <i>gu → g</i> ante o, a." };
+    }
+    if ((m = inf.match(/^(.*)e([^aeiou]+)ir$/)) && !/[aeiou]/.test(m[2])) {   // sugerir → sugiro, competir → compito
+      const eu = m[1] + "i" + m[2] + "o", st2 = inf.slice(0, -2);
+      return { irr: { pres: `${eu} ${st2}es ${st2}e ${st2}imos ${st2}em` }, nota: "Verbo en <b>-ir</b> con <i>e</i> en la raíz: cambia a <i>i</i> en la persona «eu» y en el conjuntivo (como <i>preferir → prefiro</i>)." };
+    }
+    if ((m = inf.match(/^(.*)o([^aeiou]+)ir$/)) && !/[aeiou]/.test(m[2])) {   // engolir → engulo
+      const eu = m[1] + "u" + m[2] + "o", st2 = inf.slice(0, -2);
+      return { irr: { pres: `${eu} ${st2}es ${st2}e ${st2}imos ${st2}em` }, nota: "Verbo en <b>-ir</b> con <i>o</i> en la raíz: cambia a <i>u</i> en la persona «eu» (como <i>dormir → durmo</i>)." };
+    }
+    return null;
+  }
+
+  // Busca un infinitivo a partir de una forma conjugada (p. ej. «fiz» → fazer)
+  let INDICE = null;
+  function indiceFormas() {
+    if (INDICE) return INDICE;
+    INDICE = {};
+    VERBOS.forEach((x) => Object.keys(x.v).forEach((t) => {
+      const fs = Array.isArray(x.v[t]) ? x.v[t] : [x.v[t]];
+      fs.forEach((f) => { const k = quitarTilde(f.toLowerCase()); (INDICE[k] = INDICE[k] || new Set()).add(raiz(x.inf)); });
+    }));
+    return INDICE;
+  }
+
+  // Índice español → portugués (significados de la lista + verbos del glosario)
+  let IDX_ES = null;
+  const limpiaEs = (t) => quitarTilde(t.toLowerCase().replace(/\([^)]*\)/g, "").replace(/-?se$/, "").replace(/se$/, (m, o, str) => /(ar|er|ir)se$/.test(str) ? "" : m).trim());
+  function indiceEs() {
+    if (IDX_ES) return IDX_ES;
+    IDX_ES = {};
+    const add = (es, pt) => {
+      es.split(/[;,/]/).forEach((e) => {
+        let k = limpiaEs(e).replace(/^(el|la) /, "");
+        k = k.replace(/(ar|er|ir)se$/, "$1");
+        if (!/^[a-zñ]+(ar|er|ir)$/.test(k)) return;
+        (IDX_ES[k] = IDX_ES[k] || new Set()).add(pt);
+      });
+    };
+    VERBOS.forEach((x) => add(x.es, raiz(x.inf)));
+    (window.GLOSARIO || []).forEach((g) => {
+      const pt = g.pt.split(/\s*\/\s*/)[0].replace(/-se$/, "");
+      if (/^[a-zçãõáéíóúâêô]+(ar|er|ir|ôr)$/.test(pt)) add(g.es, pt);
+    });
+    return IDX_ES;
+  }
+  function buscarEs(q) { const k = limpiaEs(q).replace(/(ar|er|ir)se$/, "$1"); const r = indiceEs()[k]; return r ? [...r] : []; }
+  // Sugerencias mientras se escribe: portugués y español
+  function sugerir(texto, max) {
+    const q = quitarTilde((texto || "").toLowerCase().trim());
+    if (q.length < 2) return [];
+    const out = [], vistos = new Set();
+    VERBOS.forEach((x) => { const pt = raiz(x.inf); if (quitarTilde(pt).startsWith(q) && !vistos.has("pt" + pt)) { vistos.add("pt" + pt); out.push({ pt, es: x.es, por: "pt" }); } });
+    Object.keys(indiceEs()).forEach((es) => { if (es.startsWith(q)) indiceEs()[es].forEach((pt) => { if (!vistos.has("es" + es + pt)) { vistos.add("es" + es + pt); out.push({ pt, es, por: "es" }); } }); });
+    Object.keys(DERIV).forEach((d) => { if (d.startsWith(q) && !vistos.has("pt" + d)) { vistos.add("pt" + d); out.push({ pt: d, es: "como " + DERIV[d], por: "pt" }); } });
+    return out.sort((a, b) => (a.por === b.por ? 0 : a.por === "pt" ? -1 : 1) || a.pt.length - b.pt.length).slice(0, max || 8);
+  }
+  window.VERBOS_SUGERIR = sugerir;
+
+  function conjugarLibre(texto) {
+    let q = (texto || "").toLowerCase().trim().replace(/\s+/g, " ");
+    if (!q) return null;
+    const pronominal = /-se$/.test(q) || / se$/.test(q);
+    q = q.replace(/-se$| se$/, "");
+    if (q === "por") q = "pôr";
+    // 1) verbo de la lista
+    if (PORINF[q] !== undefined) {
+      const x = VERBOS[PORINF[q]];
+      return { inf: q, es: x.es, v: x.v, cat: x.cat, pronominal, nota: "", conocido: true };
+    }
+    // 1b) verbo escrito en español
+    const enEs = buscarEs(q);
+    if (enEs.length && PORINF[q] === undefined && !DERIV[q]) {
+      if (enEs.length === 1) { const r = conjugarLibre(enEs[0]); if (r && r.v) { r.desdeEs = q; return r; } }
+      return { sugerencias: enEs, desdeEs: q };
+    }
+    // 2) forma conjugada → infinitivo
+    const k = quitarTilde(q);
+    const idx = indiceFormas();
+    if (!/(ar|er|ir|or|ôr)$/.test(q) && idx[k]) return { sugerencias: [...idx[k]], forma: q };
+    if (!/(ar|er|ir|ôr|or)$/.test(q)) return { error: "Escribe el verbo en infinitivo (terminado en -ar, -er, -ir o pôr)." };
+    // 3) derivado de un irregular
+    const d = derivado(q);
+    if (d) return { inf: q, es: "", v: d.v, pronominal, nota: d.nota, conocido: false, irregular: true };
+    // 4) patrón especial o regular
+    const p = patron(q);
+    const x = conjugar([q, "", "", p ? p.irr : {}]);
+    conjugar(LISTA[0]);
+    return { inf: q, es: "", v: x.v, pronominal, nota: p ? p.nota : "Conjugación regular según el modelo.", conocido: false, regularPorRegla: !p };
+  }
+  // Formas regulares teóricas, para resaltar lo irregular
+  function regularTeorico(inf) {
+    const x = conjugar([inf, "", "", {}], { puro: true, base: true });
+    conjugar(LISTA[0]);
+    return x.v;
+  }
+  window.VERBOS.conjugarLibre = conjugarLibre;
+  window.VERBOS.regularTeorico = regularTeorico;
+  window.VERBOS.infinitivos = VERBOS.map((x) => raiz(x.inf));
+  window.VERBOS.sugerir = sugerir;
 })();

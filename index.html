@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=1.9.0">
+<link rel="stylesheet" href="css/styles.css?v=2.0.0">
 </head>
 <body>
 
@@ -37,14 +37,40 @@
   <div class="bandera" aria-hidden="true"></div>
 
   <nav class="pestanas" id="pestanas" aria-label="Secciones">
-    <button data-vista="apuntes" class="activa"><span>📖</span><span>Apuntes</span></button>
+    <button data-vista="inicio" class="activa"><span>🏠</span><span>Inicio</span></button>
+    <button data-vista="apuntes"><span>📖</span><span>Apuntes</span></button>
     <button data-vista="ejercicios"><span>✏️</span><span>Ejercicios</span></button>
     <button data-vista="traductor"><span>🔁</span><span>Traductor</span></button>
     <button data-vista="examenes"><span>🎓</span><span>Exámenes</span></button>
   </nav>
 
   <main>
-   <section id="vista-apuntes" class="vista activa">
+   <section id="vista-inicio" class="vista activa">
+    <div class="tarjeta conjugador">
+      <h2 class="tit-seccion">Conjugador de verbos</h2>
+      <p class="peq gris">Escribe un verbo en <b>portugués</b> o en <b>español</b> (también una forma conjugada, como <i>fiz</i>).</p>
+      <form id="formConj" class="conj-form" autocomplete="off">
+        <div class="conj-campo">
+          <input type="search" id="conjInput" placeholder="falar, hablar, fiz…" aria-label="Verbo" autocapitalize="off" spellcheck="false">
+          <ul id="conjSug" class="conj-sug" role="listbox"></ul>
+        </div>
+        <button class="btn prim" type="submit">Conjugar</button>
+      </form>
+      <div class="conj-ejemplos peq">Prueba: <a href="#" data-v="fazer">fazer</a> · <a href="#" data-v="ir">ir</a> · <a href="#" data-v="hablar">hablar</a> · <a href="#" data-v="levantar-se">levantar-se</a> · <a href="#" data-v="manter">manter</a></div>
+    </div>
+    <div id="conjResultado"></div>
+
+    <div class="accesos">
+      <button class="acceso" data-ir="apuntes"><span class="ico">📖</span><b>Apuntes</b><small>Gramática, vocabulario y verbos por nivel</small></button>
+      <button class="acceso" data-ir="ejercicios"><span class="ico">✏️</span><b>Ejercicios</b><small>Repaso interactivo y en PDF</small></button>
+      <button class="acceso" data-ir="traductor"><span class="ico">🔁</span><b>Traductor</b><small>Español ↔ portugués de Portugal</small></button>
+      <button class="acceso" data-ir="examenes"><span class="ico">🎓</span><b>Exámenes</b><small>Modelos oficiales con soluciones</small></button>
+      <button class="acceso" data-ir="verbos"><span class="ico">📥</span><b>Tablas de verbos</b><small>Descarga por nivel y tiempo verbal</small></button>
+      <button class="acceso" data-ir="apuntes" data-nivel="B1"><span class="ico">⭐</span><b>Nivel B1</b><small>Conjuntivo, infinitivo pessoal…</small></button>
+    </div>
+   </section>
+
+   <section id="vista-apuntes" class="vista">
     <nav class="niveles" id="niveles" aria-label="Niveles"></nav>
     <div class="desc-nivel" id="descNivel"></div>
 
@@ -156,14 +182,14 @@
 
 <div id="impresion"></div>
 
-<script src="data/a1.js?v=1.9.0"></script>
-<script src="data/a2.js?v=1.9.0"></script>
-<script src="data/b1.js?v=1.9.0"></script>
-<script src="data/verbos.js?v=1.9.0"></script>
-<script src="data/ampliacion.js?v=1.9.0"></script>
-<script src="data/glosario.js?v=1.9.0"></script>
-<script src="data/ejercicios.js?v=1.9.0"></script>
-<script src="data/examenes.js?v=1.9.0"></script>
-<script src="js/app.js?v=1.9.0"></script>
+<script src="data/a1.js?v=2.0.0"></script>
+<script src="data/a2.js?v=2.0.0"></script>
+<script src="data/b1.js?v=2.0.0"></script>
+<script src="data/verbos.js?v=2.0.0"></script>
+<script src="data/ampliacion.js?v=2.0.0"></script>
+<script src="data/glosario.js?v=2.0.0"></script>
+<script src="data/ejercicios.js?v=2.0.0"></script>
+<script src="data/examenes.js?v=2.0.0"></script>
+<script src="js/app.js?v=2.0.0"></script>
 </body>
 </html>
