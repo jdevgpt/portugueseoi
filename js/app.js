@@ -235,16 +235,36 @@
     estado.indice = $("#optIndice").checked;
     estado.salto = $("#optSalto").checked;
     guardar();
-    const nivs = construirImpresion();
     cerrar($("#modalPdf"));
-    const tituloAnt = document.title;
-    document.title = "Apuntes Portugues " + nivs.join("-");
-    const restaurar = () => { document.title = tituloAnt; window.removeEventListener("afterprint", restaurar); };
-    window.addEventListener("afterprint", restaurar);
-    // pequeña espera para que carguen imágenes de la portada
-    setTimeout(() => window.print(), 250);
+    const nivs = nivelesSel();
+    const temas = [];
+    nivs.forEach((n) => DATOS[n].bloques.forEach((b) => b.temas.forEach((t) => { if (sel.has(t.id)) temas.push({ nivel: n, bloque: b.titulo, titulo: t.titulo, html: t.html }); })));
+    generarPdf(() => window.PDFGen.apuntes({ temas, niveles: nivs, portada: estado.portada, indice: estado.indice, salto: estado.salto }),
+      () => { construirImpresion(); imprimirNavegador("Apuntes Portugues " + nivs.join("-")); });
   });
 
+
+
+  /* ═════════════ Descarga directa de PDF ═════════════ */
+  function aviso(txt, ms) {
+    let t = document.getElementById("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+    t.textContent = txt; t.classList.add("visible");
+    clearTimeout(t._h); if (ms) t._h = setTimeout(() => t.classList.remove("visible"), ms);
+  }
+  async function generarPdf(fn, respaldo) {
+    if (!window.PDFGen) { respaldo(); return; }
+    aviso("⏳ Creando el PDF…");
+    try { await new Promise((r) => setTimeout(r, 30)); await fn(); aviso("✅ PDF descargado", 2500); }
+    catch (e) { console.error(e); aviso("No se pudo crear el PDF; se abre la impresión", 3000); respaldo(); }
+  }
+  function imprimirNavegador(titulo) {
+    const tituloAnt = document.title;
+    document.title = titulo;
+    const restaurar = () => { document.title = tituloAnt; window.removeEventListener("afterprint", restaurar); };
+    window.addEventListener("afterprint", restaurar);
+    setTimeout(() => window.print(), 150);
+  }
 
   /* ═════════════ Pestañas ═════════════ */
   let vista = "inicio";
@@ -448,6 +468,9 @@
 
   function imprimirEjercicios() {
     if (!lote) return;
+    generarPdf(() => window.PDFGen.ejercicios(lote), imprimirEjerciciosNavegador);
+  }
+  function imprimirEjerciciosNavegador() {
     const total = lote.secciones.reduce((a, s) => a + s.items.length, 0);
     let num = 0, sol = "";
     lote.secciones.forEach((sec, si) => {
@@ -581,8 +604,13 @@
       { c: "esp", titulo: "Casos especiales", desc: t === "part" ? "Cambian solo la tilde o tienen doble participio (el corto con ser/estar y, cada vez más, también con ter)." : "Son regulares, pero cambian una letra para mantener el sonido (c → qu, g → gu, ç → c, c → ç, g → j) o llevan tilde." }
     ];
     let total = 0, html = "";
+    const gruposPdf = [];
     GRUPOS.forEach((g) => {
       if (!incluir[g.c]) return;
+      const listaG = VB.lista.filter((x) => catDe(x) === g.c).sort(ordenAlfa);
+      if (listaG.length) gruposPdf.push({ clase: g.c, titulo: g.titulo, desc: g.desc, conEs: trad, motivo: g.c === "esp",
+        cab: ["Infinitivo"].concat(trad ? ["Español"] : [], cab.map((c) => pre + c), g.c === "esp" ? ["Motivo"] : []),
+        filas: listaG.map((x) => [x.inf].concat(trad ? [x.es] : [], formas(x), g.c === "esp" ? [(x.motivo && x.motivo[t]) || ""] : [])) });
       const lista = VB.lista.filter((x) => catDe(x) === g.c).sort(ordenAlfa);
       if (!lista.length) return;
       total += lista.length;
@@ -596,11 +624,9 @@
       <div class="cab-ej"><div><h1>${NOMBRE_T[t]}</h1><p>Português europeu · Nível ${estado.nivel} · ${total} verbos</p></div></div>
       ${html}</section>`;
     cerrar($("#modalVerbos"));
-    const tituloAnt = document.title;
-    document.title = "Verbos " + estado.nivel + " - " + NOMBRE_T[t];
-    const restaurar = () => { document.title = tituloAnt; window.removeEventListener("afterprint", restaurar); };
-    window.addEventListener("afterprint", restaurar);
-    setTimeout(() => window.print(), 150);
+    const nombre = "Verbos " + estado.nivel + " - " + NOMBRE_T[t];
+    generarPdf(() => window.PDFGen.verbos({ titulo: NOMBRE_T[t], nivel: estado.nivel, subtitulo: `Português europeu · Nível ${estado.nivel} · ${total} verbos por ordem alfabética`, grupos: gruposPdf, nombre }),
+      () => imprimirNavegador(nombre));
   });
 
   /* ═════════════ Exámenes oficiales ═════════════ */
@@ -731,13 +757,11 @@
 
   function imprimirConjugacion() {
     if (!ultimoConj) return;
-    $("#impresion").innerHTML = `<section class="hoja-conj apunte">${htmlConjugacion(ultimoConj)}</section>`;
-    const tituloAnt = document.title;
-    document.title = "Conjugacao " + ultimoConj.inf;
-    const restaurar = () => { document.title = tituloAnt; window.removeEventListener("afterprint", restaurar); };
-    window.addEventListener("afterprint", restaurar);
-    setTimeout(() => window.print(), 150);
+    const html = htmlConjugacion(ultimoConj);
+    generarPdf(() => window.PDFGen.conjugacion({ inf: ultimoConj.inf + (ultimoConj.pronominal ? "-se" : ""), html }),
+      () => { $("#impresion").innerHTML = `<section class="hoja-conj apunte">${html}</section>`; imprimirNavegador("Conjugacao " + ultimoConj.inf); });
   }
+
 
   // Sugerencias mientras se escribe
   let sugIdx = -1;

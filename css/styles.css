@@ -411,3 +411,6 @@ li.tilde .veredicto{color:#a06e00;font-size:.78rem;font-weight:700}
   .niv,.niv-A1,.niv-A2,.niv-B1,.conj-tiempo h4,.conj-formas span{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 #conjResultado{scroll-margin-top:64px}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--gris-900);color:#fff;padding:10px 16px;border-radius:12px;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}
